@@ -15,9 +15,16 @@ IDR_TO_EUR_RATE = 16000.0
 
 
 class FraudPredictor:
-    """Mesin inferensi deteksi penipuan transaksi menggunakan artefak Random Forest + RobustScaler."""
+    """
+    [EN] Real-time fraud detection inference engine using Random Forest + RobustScaler artifact.
+    [ID] Mesin inferensi deteksi penipuan transaksi real-time menggunakan artefak Random Forest + RobustScaler.
+    """
 
     def __init__(self) -> None:
+        """
+        [EN] Initialize predictor state, load sample test presets, and load the .joblib model artifact.
+        [ID] Menginisialisasi state prediktor, memuat preset sampel uji, dan memuat artefak model .joblib.
+        """
         self.model_loaded: bool = False
         self.scaler: Any = None
         self.model: Any = None
@@ -28,11 +35,19 @@ class FraudPredictor:
         self._load_model()
 
     def _load_samples(self) -> None:
+        """
+        [EN] Load baseline 30-feature vectors (normal, anomaly, fraud) from sample_test_transactions.json.
+        [ID] Memuat basis vektor 30 fitur (normal, anomaly, fraud) dari sample_test_transactions.json.
+        """
         if SAMPLE_DATA_PATH.exists():
             with SAMPLE_DATA_PATH.open("r", encoding="utf-8") as f:
                 self.samples = json.load(f)
 
     def _load_model(self) -> None:
+        """
+        [EN] Load fraud_pipeline.joblib as a dictionary containing 'scaler', 'model', and 'feature_names'.
+        [ID] Memuat fraud_pipeline.joblib sebagai dictionary berisi kunci 'scaler', 'model', dan 'feature_names'.
+        """
         if not MODEL_PATH.exists():
             self.model_loaded = False
             return
@@ -50,7 +65,10 @@ class FraudPredictor:
             self.model_loaded = False
 
     def reload_model(self) -> bool:
-        """Memuat ulang artefak .joblib dari disk."""
+        """
+        [EN] Reload the .joblib artifact from disk and return whether loading succeeded.
+        [ID] Memuat ulang artefak .joblib dari disk dan mengembalikan status keberhasilan pemuatan.
+        """
         self._load_model()
         return self.model_loaded
 
@@ -62,6 +80,10 @@ class FraudPredictor:
         provided_features: dict[str, float] | None,
         raw_amount_eur: float | None = None,
     ) -> tuple[dict[str, float], float]:
+        """
+        [EN] Assemble a complete 30-column feature vector ordered by feature_names and convert IDR to EUR.
+        [ID] Menyusun vektor fitur lengkap 30 kolom sesuai urutan feature_names serta mengonversi IDR ke EUR.
+        """
         preset_key = scenario_preset if scenario_preset in self.samples else "normal"
         base_features = dict(
             self.samples.get(preset_key, {}).get(
@@ -89,7 +111,10 @@ class FraudPredictor:
         return ordered_vector, amount_eur
 
     def _fallback_probability(self, features: dict[str, float], amount_eur: float) -> float:
-        """Heuristik cadangan saat file fraud_pipeline.joblib belum tersedia."""
+        """
+        [EN] Compute deterministic heuristic fraud probability when fraud_pipeline.joblib is not yet available.
+        [ID] Menghitung probabilitas penipuan heuristik deterministik saat file fraud_pipeline.joblib belum tersedia.
+        """
         v14 = abs(min(0.0, features.get("V14", 0.0)))
         v17 = abs(min(0.0, features.get("V17", 0.0)))
         v10 = abs(min(0.0, features.get("V10", 0.0)))
@@ -102,6 +127,10 @@ class FraudPredictor:
         return round(min(max(prob, 0.01), 0.99), 4)
 
     def _classify_decision(self, probability: float) -> tuple[str, bool, str]:
+        """
+        [EN] Map fraud probability to 3 business decisions: APPROVED (<0.30), OTP_CHALLENGE (0.30-0.75), BLOCKED_FRAUD (>0.75).
+        [ID] Memetakan probabilitas fraud ke 3 keputusan bisnis: APPROVED (<0.30), OTP_CHALLENGE (0.30-0.75), BLOCKED_FRAUD (>0.75).
+        """
         if probability < 0.30:
             return (
                 "APPROVED",
@@ -120,7 +149,17 @@ class FraudPredictor:
             "Blokir transaksi otomatis, bekukan kartu sementara, dan kirim notifikasi konfirmasi darurat ke nasabah.",
         )
 
-    def _build_reasons(self, features: dict[str, float], amount_idr: float, amount_eur: float, decision: str) -> list[dict[str, Any]]:
+    def _build_reasons(
+        self,
+        features: dict[str, float],
+        amount_idr: float,
+        amount_eur: float,
+        decision: str,
+    ) -> list[dict[str, Any]]:
+        """
+        [EN] Generate 3 human-readable Indonesian explanation cards based on PCA feature deviations and amount.
+        [ID] Menyusun 3 kartu alasan penjelasan dalam Bahasa Indonesia berdasarkan deviasi fitur PCA dan nominal transaksi.
+        """
         v14 = features.get("V14", 0.0)
         v17 = features.get("V17", 0.0)
         v10 = features.get("V10", 0.0)
@@ -196,6 +235,10 @@ class FraudPredictor:
         features: dict[str, float] | None = None,
         raw_amount_eur: float | None = None,
     ) -> dict[str, Any]:
+        """
+        [EN] Run preprocessing (RobustScaler on ['Time', 'Amount'] only) and predict fraud probability & reasons.
+        [ID] Menjalankan praproses (RobustScaler khusus ['Time', 'Amount']) lalu memprediksi probabilitas fraud & alasannya.
+        """
         vector, amount_eur = self._build_feature_vector(
             amount_idr=amount_idr,
             time_seconds=time_seconds,
@@ -207,13 +250,15 @@ class FraudPredictor:
         df = pd.DataFrame([vector], columns=self.feature_names)
 
         if self.model_loaded and self.scaler is not None and self.model is not None:
-            # RobustScaler HANYA diterapkan pada ['Time', 'Amount'] sesuai kontrak artefak
+            # [EN] Apply RobustScaler ONLY to ['Time', 'Amount'] per artifact contract.
+            # [ID] Terapkan RobustScaler HANYA pada ['Time', 'Amount'] sesuai kontrak artefak.
             df[["Time", "Amount"]] = self.scaler.transform(df[["Time", "Amount"]])
             scaled_time = round(float(df["Time"].iloc[0]), 4)
             scaled_amount = round(float(df["Amount"].iloc[0]), 4)
             fraud_probability = round(float(self.model.predict_proba(df)[0][1]), 4)
         else:
-            # Aproksimasi RobustScaler dataset Credit Card Fraud (median & IQR)
+            # [EN] RobustScaler median/IQR approximation when model artifact is not loaded yet.
+            # [ID] Aproksimasi median/IQR RobustScaler saat artefak model belum dimuat.
             scaled_time = round((vector["Time"] - 84692.0) / 85199.0, 4)
             scaled_amount = round((amount_eur - 22.0) / 71.5, 4)
             fraud_probability = self._fallback_probability(vector, amount_eur)

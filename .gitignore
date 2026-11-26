@@ -1,0 +1,29 @@
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Bun / Next.js Frontend
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local
+.env
+.env.local
+
+# Graphify — simpan graph.json & laporan, abaikan cache & path lokal
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/graph.html
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

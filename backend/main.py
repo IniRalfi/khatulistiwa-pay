@@ -25,6 +25,11 @@ predictor = FraudPredictor()
 
 
 class PredictFraudRequest(BaseModel):
+    """
+    [EN] Request payload for real-time fraud prediction.
+    [ID] Payload permintaan untuk prediksi deteksi penipuan secara real-time.
+    """
+
     user_id: str = Field(..., examples=["USR-001"])
     amount_idr: float = Field(..., ge=0, examples=[160])
     merchant_category: str = Field(..., examples=["Voucher Digital"])
@@ -35,6 +40,11 @@ class PredictFraudRequest(BaseModel):
 
 
 class PreprocessingInfo(BaseModel):
+    """
+    [EN] Summary of currency conversion and RobustScaler preprocessing values.
+    [ID] Ringkasan konversi mata uang dan nilai hasil praproses RobustScaler.
+    """
+
     amount_idr: float
     amount_eur: float
     scaled_amount: float
@@ -43,12 +53,22 @@ class PreprocessingInfo(BaseModel):
 
 
 class FraudReason(BaseModel):
+    """
+    [EN] Individual risk factor explanation with contribution score.
+    [ID] Penjelasan faktor risiko individu beserta skor kontribusinya.
+    """
+
     title: str
     detail: str
     impact_score: float
 
 
 class PredictFraudResponse(BaseModel):
+    """
+    [EN] Full prediction response including decision, preprocessing, reasons, and latency.
+    [ID] Respons lengkap prediksi mencakup keputusan, praproses, alasan, dan latensi.
+    """
+
     transaction_id: str
     is_fraud: bool
     fraud_probability: float
@@ -61,6 +81,10 @@ class PredictFraudResponse(BaseModel):
 
 @app.get("/api/health")
 def health_check() -> dict[str, object]:
+    """
+    [EN] Health check endpoint reporting model loading status and active inference mode.
+    [ID] Endpoint cek kesehatan server yang melaporkan status pemuatan model dan mode inferensi aktif.
+    """
     return {
         "status": "ok",
         "model_loaded": predictor.model_loaded,
@@ -72,6 +96,10 @@ def health_check() -> dict[str, object]:
 
 @app.post("/api/predict-fraud", response_model=PredictFraudResponse)
 def predict_fraud(payload: PredictFraudRequest) -> dict[str, object]:
+    """
+    [EN] Evaluate a transaction and return fraud probability, business decision, and explanation reasons.
+    [ID] Mengevaluasi transaksi lalu mengembalikan probabilitas fraud, keputusan bisnis, dan alasan penjelasannya.
+    """
     start = time.perf_counter()
 
     result = predictor.predict(
