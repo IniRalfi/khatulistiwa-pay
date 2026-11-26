@@ -7,7 +7,7 @@ export function HeroSection() {
     <section className="relative overflow-hidden bg-white py-16 lg:py-24">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#60C1E5]/50 bg-[#A0E0EF]/30 px-3.5 py-1.5">
+          <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#60C1E5] bg-[#E6F7FB] px-3.5 py-1.5">
             <div className="flex -space-x-2">
               {DEMO_USERS.slice(0, 3).map((user) => (
                 <img
@@ -44,7 +44,7 @@ export function HeroSection() {
             </Link>
             <a
               href="#cara-kerja"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-[#1B365D] px-7 py-3 text-sm font-semibold text-[#1B365D] transition-colors hover:bg-[#A0E0EF]/20"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-[#1B365D] bg-white px-7 py-3 text-sm font-semibold text-[#1B365D] transition-colors hover:bg-[#E6F7FB]"
             >
               Pelajari Cara Kerja
             </a>
@@ -52,8 +52,8 @@ export function HeroSection() {
         </div>
 
         <div className="relative lg:col-span-5">
-          <div className="pointer-events-none absolute -right-8 -top-8 h-64 w-64 rounded-full bg-[#A0E0EF]/35" />
-          <div className="pointer-events-none absolute -bottom-10 -left-6 h-48 w-48 rounded-full bg-[#60C1E5]/30" />
+          <div className="pointer-events-none absolute -right-8 -top-8 h-64 w-64 rounded-full bg-[#E6F7FB]" />
+          <div className="pointer-events-none absolute -bottom-10 -left-6 h-48 w-48 rounded-full bg-[#D6F1FA]" />
 
           <div className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-lg">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -82,7 +82,7 @@ export function HeroSection() {
                   99.0%
                 </span>
               </div>
-              <div className="rounded-xl border border-[#60C1E5]/40 bg-[#A0E0EF]/20 p-3">
+              <div className="rounded-xl border border-[#60C1E5] bg-[#EDF9FD] p-3">
                 <p className="text-xs font-semibold text-[#1B365D]">Sinyal PCA Kritis</p>
                 <p className="mt-1 font-mono text-xs text-[#005A9C]">
                   V14 (-6.17) • V17 (-6.54) • V10 (-4.88)

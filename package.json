@@ -1,0 +1,10 @@
+{
+  "name": "khatulistiwapay-fraud-shield",
+  "private": true,
+  "scripts": {
+    "dev": "sh -c 'trap \"kill 0\" EXIT INT TERM; (cd backend && .venv/bin/uvicorn main:app --reload --port 8000) & (cd frontend && bun run dev) & wait'",
+    "dev:backend": "cd backend && .venv/bin/uvicorn main:app --reload --port 8000",
+    "dev:frontend": "cd frontend && bun run dev",
+    "build": "cd frontend && bun run build"
+  }
+}

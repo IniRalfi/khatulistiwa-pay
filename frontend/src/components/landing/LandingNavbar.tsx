@@ -3,10 +3,10 @@ import { ShieldCheck } from "lucide-react";
 
 export function LandingNavbar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A0E0EF]/30 text-[#005A9C]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6F7FB] text-[#005A9C]">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div className="flex flex-col leading-none">

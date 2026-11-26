@@ -53,7 +53,7 @@ export default function HomePage() {
         {/* Fitur & 3 Tingkat Keputusan */}
         <section id="fitur" className="mx-auto max-w-7xl px-6 py-16">
           <div className="max-w-2xl">
-            <span className="rounded-full bg-[#A0E0EF]/30 px-3 py-1 text-xs font-semibold text-[#1B365D]">
+            <span className="rounded-full bg-[#E6F7FB] px-3 py-1 text-xs font-semibold text-[#1B365D]">
               Keputusan Bisnis Otomatis
             </span>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1B365D]">
@@ -65,30 +65,30 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-[#BBF7D0] bg-[#DCFCE7]/40 p-6">
+            <div className="rounded-2xl border border-[#BBF7D0] bg-[#DCFCE7] p-6">
               <span className="font-mono text-xs font-bold text-[#15803D]">
                 P(fraud) &lt; 0.30
               </span>
               <h3 className="mt-2 text-lg font-bold text-[#1B365D]">APPROVED (Aman)</h3>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-[#15803D]">
                 Transaksi diproses instan tanpa hambatan karena pola fitur dan nominal sesuai profil normal.
               </p>
             </div>
-            <div className="rounded-2xl border border-[#FDE68A] bg-[#FEF3C7]/40 p-6">
+            <div className="rounded-2xl border border-[#FDE68A] bg-[#FEF3C7] p-6">
               <span className="font-mono text-xs font-bold text-[#B45309]">
                 0.30 &le; P(fraud) &le; 0.75
               </span>
               <h3 className="mt-2 text-lg font-bold text-[#1B365D]">OTP_CHALLENGE (Waspada)</h3>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-[#B45309]">
                 Transaksi ditahan sementara dan sistem meminta verifikasi OTP atau biometrik nasabah.
               </p>
             </div>
-            <div className="rounded-2xl border border-[#FECACA] bg-[#FEE2E2]/40 p-6">
+            <div className="rounded-2xl border border-[#FECACA] bg-[#FEE2E2] p-6">
               <span className="font-mono text-xs font-bold text-[#B91C1C]">
                 P(fraud) &gt; 0.75
               </span>
               <h3 className="mt-2 text-lg font-bold text-[#1B365D]">BLOCKED_FRAUD (Bahaya)</h3>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-[#B91C1C]">
                 Transaksi diblokir otomatis, kartu dibekukan sementara, dan peringatan darurat dikirimkan.
               </p>
             </div>
@@ -98,8 +98,8 @@ export default function HomePage() {
         {/* Cara Kerja AI & Arsitektur */}
         <section id="cara-kerja" className="border-t border-slate-200 bg-[#F8FAFC] py-16">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 bg-white p-8">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A0E0EF]/30 text-[#005A9C]">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F7FB] text-[#005A9C]">
                 <Cpu className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-xl font-bold text-[#1B365D]">
@@ -114,8 +114,8 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div id="arsitektur" className="rounded-2xl border border-slate-200 bg-white p-8">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A0E0EF]/30 text-[#005A9C]">
+            <div id="arsitektur" className="rounded-2xl border border-[#E2E8F0] bg-white p-8">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F7FB] text-[#005A9C]">
                 <Layers className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-xl font-bold text-[#1B365D]">

@@ -45,7 +45,7 @@ export default function LoginPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="text-center">
-            <span className="inline-block rounded-full bg-[#A0E0EF]/30 px-3.5 py-1 text-xs font-semibold text-[#1B365D]">
+            <span className="inline-block rounded-full bg-[#E6F7FB] px-3.5 py-1 text-xs font-semibold text-[#1B365D]">
               Simulasi Tanpa Password
             </span>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#1B365D] sm:text-3xl">
@@ -66,8 +66,8 @@ export default function LoginPage() {
                   onClick={() => setSelectedId(user.id)}
                   className={`relative flex flex-col rounded-2xl p-5 text-left transition-all ${
                     isSelected
-                      ? "border-2 border-[#005A9C] bg-[#A0E0EF]/15 shadow-sm"
-                      : "border border-slate-200 bg-white hover:border-[#60C1E5]"
+                      ? "border-2 border-[#005A9C] bg-[#EDF9FD] shadow-sm"
+                      : "border border-[#E2E8F0] bg-white hover:border-[#60C1E5]"
                   }`}
                 >
                   {isSelected && (
@@ -89,7 +89,7 @@ export default function LoginPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-white/80 p-3 text-xs border border-slate-100">
+                  <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
                     <div>
                       <span className="flex items-center gap-1 text-slate-500">
                         <Wallet className="h-3.5 w-3.5 text-[#005A9C]" />
