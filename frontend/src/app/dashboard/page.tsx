@@ -12,7 +12,9 @@ import {
 } from "@/components/dashboard/TransactionForm";
 import { TransactionList } from "@/components/dashboard/TransactionList";
 import { FraudInspector } from "@/components/dashboard/FraudInspector";
+import { CsvBatchPanel } from "@/components/dashboard/CsvBatchPanel";
 import {
+  CsvRowResult,
   HealthResponse,
   PredictFraudRequest,
   PredictFraudResponse,
@@ -35,6 +37,7 @@ export default function DashboardPage() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
   const [selectedTx, setSelectedTx] = useState<TransactionRecord | null>(null);
+  const [activeTab, setActiveTab] = useState<"single" | "csv">("single");
 
   useEffect(() => {
     if (isHydrated && !currentUser) {
@@ -136,6 +139,20 @@ export default function DashboardPage() {
     }
   };
 
+  const handleInspectCsvRow = (row: CsvRowResult) => {
+    const timeVal = row.preprocessing.scaled_time;
+    const record: TransactionRecord = {
+      id: row.transaction_id,
+      userId: currentUser?.id ?? "CSV",
+      merchantCategory: row.actual_class === 1 ? "Uji CSV (Label: Fraud)" : "Uji CSV",
+      amountIdr: row.preprocessing.amount_idr,
+      timeSeconds: Number.isFinite(timeVal) ? 43200 : 43200,
+      timestampLabel: `Baris #${row.row_index}`,
+      prediction: row,
+    };
+    setSelectedTx(record);
+  };
+
   const handleLogout = () => {
     logout();
     router.push("/login");
@@ -169,18 +186,53 @@ export default function DashboardPage() {
             <UserProfilePanel user={currentUser} onSwitchAccount={handleLogout} />
           </div>
 
-          {/* Kolom Tengah: Simulasi & Riwayat */}
+          {/* Kolom Tengah: Simulasi Satuan atau Uji Batch CSV */}
           <div className="space-y-6 lg:col-span-5">
-            <TransactionForm
-              user={currentUser}
-              isSubmitting={isSubmitting}
-              onSubmit={handleSimulateTransaction}
-            />
-            <TransactionList
-              transactions={userTransactions}
-              selectedId={selectedTx?.id ?? null}
-              onSelect={setSelectedTx}
-            />
+            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab("single")}
+                className={`rounded-xl py-2.5 text-xs font-bold transition-colors ${
+                  activeTab === "single"
+                    ? "bg-[#1B365D] text-white"
+                    : "bg-white text-[#1B365D] hover:bg-[#E6F7FB]"
+                }`}
+              >
+                Simulasi Satuan
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("csv")}
+                className={`rounded-xl py-2.5 text-xs font-bold transition-colors ${
+                  activeTab === "csv"
+                    ? "bg-[#1B365D] text-white"
+                    : "bg-white text-[#1B365D] hover:bg-[#E6F7FB]"
+                }`}
+              >
+                Uji Batch CSV
+              </button>
+            </div>
+
+            {activeTab === "single" ? (
+              <>
+                <TransactionForm
+                  user={currentUser}
+                  isSubmitting={isSubmitting}
+                  onSubmit={handleSimulateTransaction}
+                />
+                <TransactionList
+                  transactions={userTransactions}
+                  selectedId={selectedTx?.id ?? null}
+                  onSelect={setSelectedTx}
+                />
+              </>
+            ) : (
+              <CsvBatchPanel
+                modelLoaded={health?.model_loaded}
+                onInspectRow={handleInspectCsvRow}
+                selectedRowId={selectedTx?.id ?? null}
+              />
+            )}
           </div>
 
           {/* Kolom Kanan: Panel Penjelasan AI / Fraud Inspector */}

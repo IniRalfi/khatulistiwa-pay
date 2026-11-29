@@ -1,7 +1,7 @@
 import time
 import uuid
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -145,6 +145,41 @@ def health_check() -> dict[str, object]:
         "engine": "Random Forest + SMOTE",
         "feature_count": len(predictor.feature_names),
         "mode": "production" if predictor.model_loaded else "fallback_heuristic",
+    }
+
+
+class PredictCsvRequest(BaseModel):
+    """
+    [EN] Request payload containing raw CSV text for batch fraud evaluation.
+    [ID] Payload permintaan berisi teks CSV mentah untuk evaluasi penipuan secara batch.
+    """
+
+    filename: str = Field(..., examples=["test_cases.csv"])
+    csv_content: str = Field(..., min_length=10)
+
+
+@app.post("/api/predict-csv")
+def predict_csv(payload: PredictCsvRequest) -> dict[str, object]:
+    """
+    [EN] Evaluate a batch of transactions from a CSV file using the loaded .joblib model or fallback heuristic.
+    [ID] Mengevaluasi sekumpulan transaksi dari file CSV menggunakan model .joblib atau fallback heuristik.
+    """
+    start = time.perf_counter()
+    try:
+        batch_result = predictor.predict_csv_batch(payload.csv_content)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err)) from err
+    except Exception as err:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Gagal membaca file CSV: {err}",
+        ) from err
+
+    latency_ms = round((time.perf_counter() - start) * 1000, 2)
+    return {
+        "filename": payload.filename,
+        "latency_ms": latency_ms,
+        **batch_result,
     }
 
 

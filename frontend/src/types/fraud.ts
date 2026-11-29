@@ -154,3 +154,40 @@ export interface HealthResponse {
   feature_count: number;
   mode: string;
 }
+
+/**
+ * [EN] Single transaction prediction row returned inside a CSV batch evaluation.
+ * [ID] Satu baris hasil prediksi transaksi di dalam evaluasi batch CSV.
+ */
+export interface CsvRowResult extends PredictFraudResponse {
+  row_index: number;
+  actual_class: number | null;
+}
+
+/**
+ * [EN] Aggregated counts and ground-truth recall metrics for a CSV batch test.
+ * [ID] Ringkasan jumlah keputusan dan metrik deteksi label asli untuk uji batch CSV.
+ */
+export interface CsvBatchSummary {
+  approved_count: number;
+  otp_count: number;
+  blocked_count: number;
+  avg_probability: number;
+  has_ground_truth: boolean;
+  actual_fraud_count: number;
+  caught_fraud_count: number;
+}
+
+/**
+ * [EN] Response payload returned by POST /api/predict-csv.
+ * [ID] Payload respons yang dikembalikan oleh endpoint POST /api/predict-csv.
+ */
+export interface CsvBatchResponse {
+  filename: string;
+  latency_ms: number;
+  total_rows: number;
+  model_used: boolean;
+  mode: string;
+  summary: CsvBatchSummary;
+  results: CsvRowResult[];
+}

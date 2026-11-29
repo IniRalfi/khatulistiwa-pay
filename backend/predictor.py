@@ -1,3 +1,4 @@
+import io
 import json
 import math
 from pathlib import Path
@@ -428,4 +429,121 @@ class FraudPredictor:
             },
             "reasons": reasons,
             "business_action": business_action,
+        }
+
+    def predict_csv_batch(self, csv_content: str, max_rows: int = 500) -> dict[str, Any]:
+        """
+        [EN] Parse a test-case CSV (Time, V1..V28, Amount, optional Class) and evaluate all rows in batch.
+        [ID] Mem-parsing file CSV test case (Time, V1..V28, Amount, opsional Class) dan mengevaluasi seluruh baris sekaligus.
+        """
+        df_raw = pd.read_csv(io.StringIO(csv_content))
+        if df_raw.empty:
+            raise ValueError("File CSV kosong dan tidak memiliki baris transaksi.")
+
+        missing_cols = [col for col in self.feature_names if col not in df_raw.columns]
+        if missing_cols:
+            raise ValueError(
+                f"Kolom CSV tidak lengkap. Kolom yang hilang: {', '.join(missing_cols[:6])}"
+                + ("..." if len(missing_cols) > 6 else "")
+            )
+
+        df_limited = df_raw.head(max_rows).copy()
+        has_ground_truth = "Class" in df_limited.columns
+        actual_classes = (
+            [int(v) for v in df_limited["Class"].fillna(0).tolist()]
+            if has_ground_truth
+            else [None] * len(df_limited)
+        )
+
+        df_features = df_limited[self.feature_names].astype(float).copy()
+        raw_times = df_features["Time"].tolist()
+        raw_amounts_eur = df_features["Amount"].tolist()
+
+        if self.model_loaded and self.scaler is not None and self.model is not None:
+            df_scaled = df_features.copy()
+            df_scaled[["Time", "Amount"]] = self.scaler.transform(df_scaled[["Time", "Amount"]])
+            scaled_times = df_scaled["Time"].tolist()
+            scaled_amounts = df_scaled["Amount"].tolist()
+            probabilities = [round(float(p), 4) for p in self.model.predict_proba(df_scaled)[:, 1]]
+        else:
+            scaled_times = [round((t - 84692.0) / 85199.0, 4) for t in raw_times]
+            scaled_amounts = [round((a - 22.0) / 71.5, 4) for a in raw_amounts_eur]
+            probabilities = [
+                self._fallback_probability(row.to_dict(), float(row["Amount"]))
+                for _, row in df_features.iterrows()
+            ]
+
+        results: list[dict[str, Any]] = []
+        approved_count = 0
+        otp_count = 0
+        blocked_count = 0
+        actual_fraud_count = 0
+        caught_fraud_count = 0
+
+        for idx, prob in enumerate(probabilities):
+            row_dict = df_features.iloc[idx].to_dict()
+            time_sec = float(raw_times[idx])
+            amount_eur = float(raw_amounts_eur[idx])
+            amount_idr = round(amount_eur * IDR_TO_EUR_RATE)
+
+            decision, is_fraud, business_action = self._classify_decision(prob)
+            if decision == "APPROVED":
+                approved_count += 1
+            elif decision == "OTP_CHALLENGE":
+                otp_count += 1
+            else:
+                blocked_count += 1
+
+            actual_cls = actual_classes[idx]
+            if actual_cls == 1:
+                actual_fraud_count += 1
+                if decision in ("OTP_CHALLENGE", "BLOCKED_FRAUD"):
+                    caught_fraud_count += 1
+
+            behavior = self._evaluate_user_behavior(amount_idr, time_sec, None)
+            reasons = self._build_reasons(row_dict, amount_idr, amount_eur, time_sec, decision, behavior)
+
+            results.append(
+                {
+                    "row_index": idx + 1,
+                    "transaction_id": f"CSV-{idx + 1:03d}",
+                    "actual_class": actual_cls,
+                    "is_fraud": is_fraud,
+                    "fraud_probability": prob,
+                    "ml_probability": prob,
+                    "behavior_adjustment": 0.0,
+                    "model_used": self.model_loaded,
+                    "decision": decision,
+                    "preprocessing": {
+                        "amount_idr": amount_idr,
+                        "amount_eur": round(amount_eur, 4),
+                        "scaled_amount": round(float(scaled_amounts[idx]), 4),
+                        "scaled_time": round(float(scaled_times[idx]), 4),
+                        "key_pca_signals": (
+                            f"V14 ({row_dict.get('V14', 0.0):.2f}), "
+                            f"V17 ({row_dict.get('V17', 0.0):.2f}), "
+                            f"V10 ({row_dict.get('V10', 0.0):.2f})"
+                        ),
+                    },
+                    "reasons": reasons,
+                    "business_action": business_action,
+                }
+            )
+
+        avg_prob = round(sum(probabilities) / len(probabilities), 4) if probabilities else 0.0
+
+        return {
+            "total_rows": len(results),
+            "model_used": self.model_loaded,
+            "mode": "production" if self.model_loaded else "fallback_heuristic",
+            "summary": {
+                "approved_count": approved_count,
+                "otp_count": otp_count,
+                "blocked_count": blocked_count,
+                "avg_probability": avg_prob,
+                "has_ground_truth": has_ground_truth,
+                "actual_fraud_count": actual_fraud_count,
+                "caught_fraud_count": caught_fraud_count,
+            },
+            "results": results,
         }

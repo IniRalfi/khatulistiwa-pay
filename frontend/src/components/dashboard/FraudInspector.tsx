@@ -99,6 +99,14 @@ export function FraudInspector({ transaction }: FraudInspectorProps) {
         </div>
       </div>
 
+      {!prediction.model_used && (
+        <div className="rounded-xl border border-[#FDE68A] bg-[#FEF3C7] p-3 text-xs font-medium text-[#B45309]">
+          <strong>Peringatan Mode Fallback:</strong> File{" "}
+          <code className="font-mono font-bold">fraud_pipeline.joblib</code> belum terpasang,
+          sehingga hasil ini dihitung memakai rumus heuristik cadangan (bukan model Random Forest).
+        </div>
+      )}
+
       {/* 1. Banner Status Keputusan & Skor Probabilitas */}
       <div className={`rounded-2xl border p-4 ${banner.container}`}>
         <div className="flex items-start justify-between gap-3">
