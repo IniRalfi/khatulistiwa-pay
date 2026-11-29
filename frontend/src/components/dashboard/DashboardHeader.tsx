@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, LogOut, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { HealthResponse } from "@/types/fraud";
 
 /**
@@ -15,21 +15,29 @@ interface DashboardHeaderProps {
 }
 
 /**
- * [EN] Top navigation bar for the dashboard displaying brand logo, live ML engine status, and logout button.
- * [ID] Bilah atas dashboard yang menampilkan logo brand, status mesin ML aktif, dan tombol keluar akun.
+ * [EN] Top navigation bar for the dashboard displaying brand logo, live ML model connection badge, and logout button.
+ * [ID] Bilah atas dashboard yang menampilkan logo brand, indikator koneksi model ML (.joblib), dan tombol keluar akun.
  */
 export function DashboardHeader({ health, apiError, onLogout }: DashboardHeaderProps) {
+  const isModelConnected = !apiError && Boolean(health?.model_loaded);
+
   const statusLabel = apiError
-    ? "API Offline"
-    : health?.model_loaded
-      ? "Engine: Random Forest + SMOTE (Produksi)"
-      : "Engine: Random Forest + SMOTE (Mode Heuristik)";
+    ? "API Backend Offline"
+    : isModelConnected
+      ? "Model ML Terhubung (Produksi)"
+      : "Mode Heuristik (.joblib Belum Terpasang)";
 
   const badgeStyle = apiError
     ? "border-[#FECACA] bg-[#FEE2E2] text-[#B91C1C]"
-    : "border-[#60C1E5] bg-[#E6F7FB] text-[#1B365D]";
+    : isModelConnected
+      ? "border-[#BBF7D0] bg-[#DCFCE7] text-[#15803D]"
+      : "border-[#FDE68A] bg-[#FEF3C7] text-[#B45309]";
 
-  const dotStyle = apiError ? "bg-[#B91C1C]" : "bg-[#15803D]";
+  const dotStyle = apiError
+    ? "bg-[#B91C1C]"
+    : isModelConnected
+      ? "bg-[#15803D]"
+      : "bg-[#B45309]";
 
   return (
     <header className="h-16 border-b border-[#E2E8F0] bg-white">
@@ -53,17 +61,15 @@ export function DashboardHeader({ health, apiError, onLogout }: DashboardHeaderP
             className={`hidden items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold sm:inline-flex ${badgeStyle}`}
           >
             <span className={`h-2 w-2 rounded-full ${dotStyle}`} />
-            <Activity className="h-3.5 w-3.5 text-[#005A9C]" />
             <span>{statusLabel}</span>
           </div>
 
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1B365D] transition-colors hover:border-[#005A9C] hover:bg-[#E6F7FB]"
+            className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#1B365D] transition-colors hover:border-[#005A9C] hover:bg-[#E6F7FB]"
           >
-            <LogOut className="h-3.5 w-3.5 text-[#005A9C]" />
-            <span>Ganti Akun / Keluar</span>
+            Ganti Akun / Keluar
           </button>
         </div>
       </div>

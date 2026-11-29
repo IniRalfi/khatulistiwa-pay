@@ -81,6 +81,13 @@ export default function DashboardPage() {
       time_seconds: formPayload.timeSeconds,
       scenario_preset: formPayload.scenarioPreset,
       raw_amount_eur: formPayload.rawAmountEur,
+      user_profile: {
+        name: currentUser.name,
+        avg_transaction_idr: currentUser.avgTransaction,
+        balance_idr: currentUser.balance,
+        active_start_hour: currentUser.activeStartHour,
+        active_end_hour: currentUser.activeEndHour,
+      },
     };
 
     try {
@@ -165,6 +172,7 @@ export default function DashboardPage() {
           {/* Kolom Tengah: Simulasi & Riwayat */}
           <div className="space-y-6 lg:col-span-5">
             <TransactionForm
+              user={currentUser}
               isSubmitting={isSubmitting}
               onSubmit={handleSimulateTransaction}
             />

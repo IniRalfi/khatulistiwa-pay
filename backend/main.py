@@ -5,7 +5,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from database import create_user, init_db, list_users
 from predictor import FraudPredictor
+
+init_db()
 
 app = FastAPI(
     title="KhatulistiwaPay Fraud Shield API",
@@ -24,6 +27,19 @@ app.add_middleware(
 predictor = FraudPredictor()
 
 
+class UserProfileContext(BaseModel):
+    """
+    [EN] Customer behavioral baseline used to personalize time and amount anomaly checks.
+    [ID] Profil kebiasaan nasabah untuk mempersonalisasi pengecekan anomali jam dan nominal.
+    """
+
+    name: str
+    avg_transaction_idr: float = Field(..., gt=0)
+    balance_idr: float = Field(..., ge=0)
+    active_start_hour: int = Field(..., ge=0, le=23)
+    active_end_hour: int = Field(..., ge=0, le=23)
+
+
 class PredictFraudRequest(BaseModel):
     """
     [EN] Request payload for real-time fraud prediction.
@@ -37,6 +53,7 @@ class PredictFraudRequest(BaseModel):
     scenario_preset: str | None = Field(default=None, examples=["fraud"])
     raw_amount_eur: float | None = Field(default=None, ge=0)
     features: dict[str, float] | None = Field(default=None)
+    user_profile: UserProfileContext | None = Field(default=None)
 
 
 class PreprocessingInfo(BaseModel):
@@ -65,18 +82,55 @@ class FraudReason(BaseModel):
 
 class PredictFraudResponse(BaseModel):
     """
-    [EN] Full prediction response including decision, preprocessing, reasons, and latency.
-    [ID] Respons lengkap prediksi mencakup keputusan, praproses, alasan, dan latensi.
+    [EN] Full prediction response including decision, ML vs behavior scores, preprocessing, reasons, and latency.
+    [ID] Respons lengkap prediksi mencakup keputusan, skor ML vs profil, praproses, alasan, dan latensi.
     """
 
     transaction_id: str
     is_fraud: bool
     fraud_probability: float
+    ml_probability: float
+    behavior_adjustment: float
+    model_used: bool
     decision: str
     preprocessing: PreprocessingInfo
     reasons: list[FraudReason]
     business_action: str
     latency_ms: float
+
+
+class CreateUserRequest(BaseModel):
+    """
+    [EN] Request payload for creating a custom customer persona stored in SQLite.
+    [ID] Payload permintaan untuk membuat persona nasabah kustom yang disimpan di SQLite.
+    """
+
+    name: str = Field(..., min_length=2, max_length=60)
+    role: str = Field(..., min_length=2, max_length=60)
+    balance: float = Field(..., ge=0)
+    avg_transaction: float = Field(..., gt=0)
+    city: str = Field(..., min_length=2, max_length=60)
+    active_start_hour: int = Field(..., ge=0, le=23)
+    active_end_hour: int = Field(..., ge=0, le=23)
+    description: str | None = Field(default=None, max_length=200)
+
+
+@app.get("/api/users")
+def get_users() -> list[dict[str, object]]:
+    """
+    [EN] List all demo and custom customer personas stored in SQLite.
+    [ID] Mengambil daftar seluruh persona nasabah demo dan kustom dari SQLite.
+    """
+    return list_users()
+
+
+@app.post("/api/users")
+def add_user(payload: CreateUserRequest) -> dict[str, object]:
+    """
+    [EN] Create and persist a new custom customer persona in SQLite.
+    [ID] Membuat dan menyimpan persona nasabah kustom baru ke dalam SQLite.
+    """
+    return create_user(payload.model_dump())
 
 
 @app.get("/api/health")
@@ -108,6 +162,7 @@ def predict_fraud(payload: PredictFraudRequest) -> dict[str, object]:
         scenario_preset=payload.scenario_preset,
         features=payload.features,
         raw_amount_eur=payload.raw_amount_eur,
+        user_profile=payload.user_profile.model_dump() if payload.user_profile else None,
     )
 
     latency_ms = round((time.perf_counter() - start) * 1000, 2)

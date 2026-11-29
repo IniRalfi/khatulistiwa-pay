@@ -6,6 +6,7 @@ __pycache__/
 venv/
 *.egg-info/
 .pytest_cache/
+backend/data/*.db
 
 # Node / Bun / Next.js Frontend
 node_modules/
@@ -20,10 +21,11 @@ graphify-out/cache/
 graphify-out/.graphify_*
 graphify-out/graph.html
 
-# OS & Editor
+# OS & Editor & Archives
 .DS_Store
 Thumbs.db
 *.swp
 *.swo
+*.zip
 .vscode/
 .idea/

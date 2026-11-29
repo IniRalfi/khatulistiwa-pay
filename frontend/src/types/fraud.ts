@@ -21,10 +21,29 @@ export interface DemoUser {
   balance: number;
   avgTransaction: number;
   city: string;
+  activeHours: string;
+  activeStartHour: number;
+  activeEndHour: number;
   maskedCard: string;
   avatarUrl: string;
   protectionStatus: string;
   description: string;
+  isCustom?: boolean;
+}
+
+/**
+ * [EN] Request payload for creating a custom customer persona stored in SQLite.
+ * [ID] Payload permintaan untuk membuat persona nasabah kustom yang disimpan di SQLite.
+ */
+export interface CreateUserRequest {
+  name: string;
+  role: string;
+  balance: number;
+  avg_transaction: number;
+  city: string;
+  active_start_hour: number;
+  active_end_hour: number;
+  description?: string;
 }
 
 /**
@@ -43,6 +62,18 @@ export interface PresetMetadata {
 }
 
 /**
+ * [EN] Customer behavioral baseline sent to backend for personalized anomaly checks.
+ * [ID] Profil kebiasaan nasabah yang dikirim ke backend untuk pengecekan anomali personal.
+ */
+export interface UserProfileContext {
+  name: string;
+  avg_transaction_idr: number;
+  balance_idr: number;
+  active_start_hour: number;
+  active_end_hour: number;
+}
+
+/**
  * [EN] Request payload sent to POST /api/predict-fraud.
  * [ID] Payload permintaan yang dikirim ke endpoint POST /api/predict-fraud.
  */
@@ -54,6 +85,7 @@ export interface PredictFraudRequest {
   scenario_preset?: ScenarioPreset;
   raw_amount_eur?: number;
   features?: Record<string, number>;
+  user_profile?: UserProfileContext;
 }
 
 /**
@@ -86,6 +118,9 @@ export interface PredictFraudResponse {
   transaction_id: string;
   is_fraud: boolean;
   fraud_probability: number;
+  ml_probability: number;
+  behavior_adjustment: number;
+  model_used: boolean;
   decision: FraudDecision;
   preprocessing: PreprocessingInfo;
   reasons: FraudReason[];

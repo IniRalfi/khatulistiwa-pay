@@ -12,6 +12,9 @@ export const DEMO_USERS: DemoUser[] = [
     balance: 3500000,
     avgTransaction: 75000,
     city: "Pontianak",
+    activeHours: "08:00 – 21:00 WIB",
+    activeStartHour: 8,
+    activeEndHour: 21,
     maskedCard: "**** 4829",
     avatarUrl: "https://api.dicebear.com/9.x/avataaars/svg?seed=AndiPratama&backgroundColor=a0e0ef",
     protectionStatus: "Aktif — Shield Standar",
@@ -24,6 +27,9 @@ export const DEMO_USERS: DemoUser[] = [
     balance: 48500000,
     avgTransaction: 2500000,
     city: "Jakarta Selatan",
+    activeHours: "07:00 – 19:00 WIB",
+    activeStartHour: 7,
+    activeEndHour: 19,
     maskedCard: "**** 7314",
     avatarUrl: "https://api.dicebear.com/9.x/avataaars/svg?seed=SitiRahma&backgroundColor=a0e0ef",
     protectionStatus: "Aktif — Shield Bisnis",
@@ -36,6 +42,9 @@ export const DEMO_USERS: DemoUser[] = [
     balance: 145000000,
     avgTransaction: 8000000,
     city: "Surabaya",
+    activeHours: "08:00 – 22:00 WIB",
+    activeStartHour: 8,
+    activeEndHour: 22,
     maskedCard: "**** 9052",
     avatarUrl: "https://api.dicebear.com/9.x/avataaars/svg?seed=BudiSantoso&backgroundColor=a0e0ef",
     protectionStatus: "Aktif — Shield Prioritas",
@@ -48,6 +57,9 @@ export const DEMO_USERS: DemoUser[] = [
     balance: 6200000,
     avgTransaction: 250000,
     city: "Bandung",
+    activeHours: "10:00 – 23:00 WIB",
+    activeStartHour: 10,
+    activeEndHour: 23,
     maskedCard: "**** 2186",
     avatarUrl: "https://api.dicebear.com/9.x/avataaars/svg?seed=RinaKusuma&backgroundColor=a0e0ef",
     protectionStatus: "Aktif — Pengawasan Ketat",
@@ -102,6 +114,47 @@ export const SCENARIO_PRESETS: PresetMetadata[] = [
     defaultCategory: "Voucher Digital",
   },
 ];
+
+/**
+ * [EN] Generate persona-aware scenario presets so normal/anomaly/fraud hours and amounts match the user's profile.
+ * [ID] Menghasilkan preset skenario sesuai profil persona agar jam dan nominal normal/anomali/fraud relevan dengan kebiasaan nasabah.
+ *
+ * @param user - [EN] Active demo customer persona / [ID] Persona nasabah demo yang aktif
+ */
+export function getPresetsForUser(user: DemoUser): PresetMetadata[] {
+  return [
+    {
+      id: "normal",
+      label: "Transaksi Normal",
+      shortLabel: "Normal",
+      description: `Sesuai kebiasaan ${user.name} (jam aktif ${user.activeHours}, sekitar rata-rata transaksi).`,
+      defaultAmountIdr: user.avgTransaction,
+      rawAmountEur: Number((user.avgTransaction / 16000).toFixed(4)),
+      defaultTimeSeconds: 46800, // 13:00 WIB (dalam jam aktif)
+      defaultCategory: "Belanja Harian",
+    },
+    {
+      id: "anomaly",
+      label: "Pola Anomali (OTP)",
+      shortLabel: "Anomali / OTP",
+      description: `Di luar jam aktif ${user.activeHours} (02:00 WIB) dengan nominal 3x lebih besar dari kebiasaan.`,
+      defaultAmountIdr: user.avgTransaction * 3,
+      rawAmountEur: Number(((user.avgTransaction * 3) / 16000).toFixed(4)),
+      defaultTimeSeconds: 7200, // 02:00 WIB (dini hari, di luar jam aktif)
+      defaultCategory: "Elektronik",
+    },
+    {
+      id: "fraud",
+      label: "Potensi Fraud (Card Testing)",
+      shortLabel: "Fraud: Card Testing",
+      description: `Nominal mikro Rp 160 pada 03:00 WIB (di luar jam aktif) dengan pola card testing.`,
+      defaultAmountIdr: 160,
+      rawAmountEur: 0.01,
+      defaultTimeSeconds: 10800, // 03:00 WIB (dini hari, di luar jam aktif)
+      defaultCategory: "Voucher Digital",
+    },
+  ];
+}
 
 /**
  * [EN] Format a numeric amount into Indonesian Rupiah (IDR) currency string.

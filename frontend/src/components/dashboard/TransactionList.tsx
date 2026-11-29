@@ -1,6 +1,5 @@
 "use client";
 
-import { Clock, History } from "lucide-react";
 import { formatIDR } from "@/data/demoUsers";
 import { FraudDecision, TransactionRecord } from "@/types/fraud";
 
@@ -36,10 +35,7 @@ export function TransactionList({ transactions, selectedId, onSelect }: Transact
   return (
     <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-[#005A9C]" />
-          <h2 className="text-base font-bold text-[#1B365D] lg:text-lg">Riwayat Transaksi</h2>
-        </div>
+        <h2 className="text-base font-bold text-[#1B365D] lg:text-lg">Riwayat Transaksi</h2>
         <span className="rounded-full bg-[#E6F7FB] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#1B365D]">
           {transactions.length} item
         </span>
@@ -48,7 +44,7 @@ export function TransactionList({ transactions, selectedId, onSelect }: Transact
       {transactions.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] p-6 text-center">
           <p className="text-sm font-semibold text-[#1B365D]">Belum ada transaksi disimulasikan</p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             Jalankan formulir di atas untuk melihat riwayat dan hasil skor risiko AI.
           </p>
         </div>
@@ -56,6 +52,7 @@ export function TransactionList({ transactions, selectedId, onSelect }: Transact
         <div className="mt-4 space-y-2.5">
           {transactions.map((tx) => {
             const isActive = tx.id === selectedId;
+            const txHour = String(Math.floor((tx.timeSeconds % 86400) / 3600)).padStart(2, "0");
             return (
               <button
                 key={tx.id}
@@ -74,9 +71,8 @@ export function TransactionList({ transactions, selectedId, onSelect }: Transact
                       {tx.merchantCategory}
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                    <Clock className="h-3 w-3 text-[#005A9C]" />
-                    <span>{tx.timestampLabel}</span>
+                  <div className="mt-1 flex items-center gap-2 text-xs text-slate-600">
+                    <span className="font-mono">{txHour}:00 WIB</span>
                     <span>•</span>
                     <span className="font-mono font-semibold text-[#1B365D]">
                       {(tx.prediction.fraud_probability * 100).toFixed(1)}% risiko
